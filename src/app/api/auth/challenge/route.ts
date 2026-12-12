@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const nonce = issueChallengeNonce(vaultId);
+    const nonce = await issueChallengeNonce(vaultId);
     return NextResponse.json({ nonce }, { headers: NO_CACHE_HEADERS });
   } catch {
     return NextResponse.json(

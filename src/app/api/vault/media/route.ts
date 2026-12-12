@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     const signature = req.headers.get("x-signature") || "";
     const verifierSecret = req.headers.get("x-verifier-secret") || "";
 
-    if (!verifyAndConsumeNonce(vaultId, signature, verifierSecret)) {
+    if (!(await verifyAndConsumeNonce(vaultId, signature, verifierSecret))) {
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401, headers: NO_CACHE_HEADERS },
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
     }
 
     const mediaId = crypto.randomUUID();
-    blindMediaDb.set(mediaId, { vaultId, bytes });
+    await blindMediaDb.set(mediaId, { vaultId, bytes });
 
     return NextResponse.json({ mediaId }, { headers: NO_CACHE_HEADERS });
   } catch {
@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
   const mediaId = req.nextUrl.searchParams.get("id") || "";
   const vaultId = req.headers.get("x-vault-id") || "";
 
-  const record = blindMediaDb.get(mediaId);
+  const record = await blindMediaDb.get(mediaId);
   if (!record || record.vaultId !== vaultId) {
     return NextResponse.json(
       { error: "Not found" },

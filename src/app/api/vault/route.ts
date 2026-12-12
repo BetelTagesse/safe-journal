@@ -18,14 +18,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!verifyAndConsumeNonce(vaultId, signature, verifierSecret)) {
+    if (!(await verifyAndConsumeNonce(vaultId, signature, verifierSecret))) {
       return NextResponse.json(
         { error: "Invalid challenge" },
         { status: 401, headers: NO_CACHE_HEADERS },
       );
     }
 
-    const existing = blindVaultDb.get(vaultId);
+    const existing = await blindVaultDb.get(vaultId);
 
     if (action === "CREATE") {
       if (existing) {
