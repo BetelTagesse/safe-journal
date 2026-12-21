@@ -1,143 +1,221 @@
 // src/components/shell/DecoyCoverApp.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import {
+  fetchDecoyCulinaryNotes,
+  CulinaryNote,
+} from "@/lib/storage/decoyClient";
+import DecoyHeader, { DecoyTab } from "./DecoyHeader";
+import DecoyMobileNav from "./DecoyMobileNav";
+import CulinaryDetailPage from "./CulinaryDetailPage";
+import SpiceGuidesPage from "./SpiceGuidesPage";
+import KitchenNotesPage from "./KitchenNotesPage";
 
 interface DecoyCoverAppProps {
   onTriggerSetup: () => void;
   onAttemptUnlock: (phrase: string) => Promise<boolean>;
 }
 
-const DECOY_NOTES = [
-  {
-    title: "Spiced Ginger & Clove Infusion",
-    prep: "10 mins • Steep covered",
-    body: "Simmer 3 slices of fresh ginger root, 2 crushed cloves, and a cinnamon stick in 2 cups of water. Strain and add honey to taste.",
-  },
-  {
-    title: "Roasted Barley & Cardamom Tea",
-    prep: "8 mins • Caffeine-free",
-    body: "Lightly toast whole barley grains until fragrant, then steep with 2 crushed green cardamom pods for a warm evening drink.",
-  },
-  {
-    title: "Chamomile & Lemon Peel Soother",
-    prep: "5 mins • Gentle heat",
-    body: "Pour hot (not boiling) water over dried chamomile blossoms and a strip of fresh lemon zest. Cover for 5 minutes.",
-  },
-  {
-    title: "Kitchen Measurement Quick-Guide",
-    prep: "Reference Note",
-    body: "1 tablespoon = 3 teaspoons (15 ml). 1 cup = 16 tablespoons (240 ml). Simmer temperature: 85°C–90°C.",
-  },
-];
-
+const CATEGORIES = ["All", "Stews", "Spices", "Fasting / Tsom", "Breads"];
 const SETUP_KEYWORD = "ginger tea";
 
 export default function DecoyCoverApp({
   onTriggerSetup,
   onAttemptUnlock,
 }: DecoyCoverAppProps) {
-  const [query, setQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState("");
-  const [isChecking, setIsChecking] = useState(false);
+  const [activeTab, setActiveTab] = useState<DecoyTab>("RECIPES");
+  const [notes, setNotes] = useState<CulinaryNote[]>([]);
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [searchInput, setSearchInput] = useState("");
+  const [selectedNote, setSelectedNote] = useState<CulinaryNote | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = query.trim().toLowerCase().replace(/\s+/g, " ");
-    if (!cleaned) {
-      setActiveFilter("");
-      return;
+  useEffect(() => {
+    let isMounted = true;
+
+    async function fetchCategoryNotes() {
+      setIsLoading(true);
+      try {
+        const results = await fetchDecoyCulinaryNotes(activeCategory);
+        if (isMounted) setNotes(results);
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
     }
 
-    // 1. First-time user setup keyword
+    fetchCategoryNotes();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [activeCategory]);
+
+  const handleSearchSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = searchInput.trim().toLowerCase().replace(/\s+/g, " ");
+
+    // 1. Intercept first-time setup keyword BEFORE querying Supabase
     if (cleaned === SETUP_KEYWORD) {
-      setQuery("");
+      setSearchInput("");
       onTriggerSetup();
       return;
     }
 
-    // 2. Return visit: 4 or more words attempts silent cryptographic unlock
+    // 2. Intercept 4+ word vault unlock BEFORE querying Supabase
     const words = cleaned.split(/[\s-]+/);
     if (words.length >= 4) {
-      setIsChecking(true);
       const unlocked = await onAttemptUnlock(words.join("-"));
-      setIsChecking(false);
-
       if (unlocked) {
-        setQuery("");
+        setSearchInput("");
         return;
       }
     }
 
-    // 3. Fallback to normal decoy filtering (preserves plausible deniability)
-    setActiveFilter(cleaned);
+    // 3. Normal culinary search
+    setSelectedNote(null);
+    setActiveTab("RECIPES");
+    setIsLoading(true);
+    try {
+      const results = await fetchDecoyCulinaryNotes(
+        activeCategory,
+        cleaned || undefined,
+      );
+      setNotes(results);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const filteredNotes = DECOY_NOTES.filter(
-    (item) =>
-      !activeFilter ||
-      item.title.toLowerCase().includes(activeFilter) ||
-      item.body.toLowerCase().includes(activeFilter),
-  );
+  const handleSelectTab = (tab: DecoyTab) => {
+    setSelectedNote(null);
+    setActiveTab(tab);
+  };
+
+  const handleSelectCategory = (category: string) => {
+    setSelectedNote(null);
+    setActiveTab("RECIPES");
+    setActiveCategory(category);
+  };
+
+  const handleResetHome = async () => {
+    setSelectedNote(null);
+    setActiveTab("RECIPES");
+    setSearchInput("");
+
+    if (activeCategory === "All") {
+      setIsLoading(true);
+      try {
+        const results = await fetchDecoyCulinaryNotes("All");
+        setNotes(results);
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      setActiveCategory("All");
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-amber-50/50 text-stone-800 flex flex-col justify-between p-6">
-      <div className="max-w-lg mx-auto w-full mt-8 space-y-6">
-        <header className="border-b border-stone-200 pb-4">
-          <h1 className="text-2xl font-serif font-semibold text-stone-900">
-            Daily Pantry &amp; Tea Notes
-          </h1>
-          <p className="text-sm text-stone-600 mt-1">
-            Personal herbal infusions, steeping times, and kitchen conversions.
-          </p>
-        </header>
+    <div className="min-h-screen bg-stone-50 text-stone-900 flex flex-col justify-between pb-16 sm:pb-0">
+      <div>
+        <DecoyHeader
+          activeTab={activeTab}
+          activeCategory={activeCategory}
+          categories={CATEGORIES}
+          searchInput={searchInput}
+          hasSelectedNote={Boolean(selectedNote)}
+          onSearchChange={setSearchInput}
+          onSearchSubmit={handleSearchSubmit}
+          onSelectCategory={handleSelectCategory}
+          onSelectTab={handleSelectTab}
+          onResetHome={handleResetHome}
+        />
 
-        <form onSubmit={handleSubmit} className="flex gap-2">
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search notes (e.g., chamomile, barley, measurements)..."
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            className="flex-1 rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-amber-600"
+        {selectedNote ? (
+          <CulinaryDetailPage
+            note={selectedNote}
+            relatedNotes={notes
+              .filter(
+                (n) =>
+                  n.category === selectedNote.category &&
+                  n.id !== selectedNote.id,
+              )
+              .slice(0, 2)}
+            onBack={() => setSelectedNote(null)}
+            onSelectRelated={(next) => setSelectedNote(next)}
           />
-          <button
-            type="submit"
-            disabled={isChecking}
-            className="rounded-lg bg-stone-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-50"
-          >
-            Search
-          </button>
-        </form>
+        ) : activeTab === "GUIDES" ? (
+          <SpiceGuidesPage />
+        ) : activeTab === "LIST" ? (
+          <KitchenNotesPage />
+        ) : (
+          <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+            {isLoading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <div
+                    key={n}
+                    className="h-64 rounded-2xl border border-stone-200 bg-white animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : notes.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {notes.map((note) => (
+                  <article
+                    key={note.id}
+                    onClick={() => {
+                      setSelectedNote(note);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="group cursor-pointer overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-2xs hover:shadow-md hover:border-amber-400 transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="aspect-[4/3] w-full overflow-hidden bg-stone-100">
+                        {note.image_url && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={note.image_url}
+                            alt={note.title}
+                            className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        )}
+                      </div>
 
-        <div className="space-y-3">
-          {filteredNotes.length > 0 ? (
-            filteredNotes.map((note) => (
-              <article
-                key={note.title}
-                className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs"
-              >
-                <div className="flex justify-between items-baseline">
-                  <h2 className="font-medium text-stone-900">{note.title}</h2>
-                  <span className="text-xs text-amber-800">{note.prep}</span>
-                </div>
-                <p className="text-sm text-stone-600 mt-1.5 leading-relaxed">
-                  {note.body}
-                </p>
-              </article>
-            ))
-          ) : (
-            <p className="text-sm text-stone-500 text-center py-8">
-              No matching kitchen notes found for &ldquo;{activeFilter}&rdquo;.
-            </p>
-          )}
-        </div>
+                      <div className="p-4 space-y-1.5">
+                        <h2 className="font-semibold text-base text-stone-900 group-hover:text-amber-700">
+                          {note.title}
+                        </h2>
+                        <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed">
+                          {note.summary}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="px-4 py-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
+                      <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-medium text-stone-700">
+                        {note.category}
+                      </span>
+                      <span>{note.prep_time.split("•")[0].trim()}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center text-sm text-stone-500">
+                No matching dishes found. Try clearing your filter or searching
+                another spice.
+              </div>
+            )}
+          </main>
+        )}
       </div>
 
-      <footer className="text-center text-xs text-stone-400 mt-12 select-none">
-        Kitchen Notes • Offline Reference v1.0
+      <DecoyMobileNav activeTab={activeTab} onSelectTab={handleSelectTab} />
+
+      <footer className="hidden sm:block border-t border-stone-200 py-5 text-center text-xs text-stone-400 select-none">
+        Addis Kitchen • Culinary Spice Notes
       </footer>
     </div>
   );
