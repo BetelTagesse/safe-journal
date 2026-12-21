@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Daily Pantry & Tea Notes",
+  title: "Ethiopian Cuisine",
   description: "Simple kitchen measurements and herbal infusion notes.",
   robots: {
     index: false,
