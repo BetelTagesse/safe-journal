@@ -1,4 +1,3 @@
-// src/components/vault/EvidenceComposer.tsx
 "use client";
 
 import React, { useState } from "react";
@@ -57,10 +56,13 @@ export default function EvidenceComposer({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ vaultId: session.vaultId }),
         });
+
         if (!challengeRes.ok) {
           throw new Error(`Media challenge failed (${challengeRes.status})`);
         }
+
         const { nonce } = await challengeRes.json();
+
         const signature = await signChallengeNonce(
           session.verifierSecret,
           nonce,
@@ -78,12 +80,14 @@ export default function EvidenceComposer({
           },
           body: new Uint8Array(encryptedBytes),
         });
+
         if (!uploadRes.ok) {
           const errData = await uploadRes.json().catch(() => ({}));
           throw new Error(
             errData.error || `Media upload failed (${uploadRes.status})`,
           );
         }
+
         const uploadData = await uploadRes.json();
         mediaId = uploadData.mediaId;
       } else {
@@ -91,6 +95,7 @@ export default function EvidenceComposer({
         const textBuffer = new TextEncoder().encode(
           `${title.trim()}|${note.trim()}`,
         ).buffer;
+
         sha256Proof = await computeSha256Hex(textBuffer);
       }
 
@@ -101,6 +106,7 @@ export default function EvidenceComposer({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sha256Hex: sha256Proof }),
       });
+
       const tsData = tsRes.ok ? await tsRes.json() : null;
 
       const newEntry: EvidenceEntry = {
@@ -127,6 +133,7 @@ export default function EvidenceComposer({
         err instanceof Error
           ? err.message
           : "Could not encrypt and save record.";
+
       setError(`Save failed: ${msg}`);
     } finally {
       setIsSaving(false);
@@ -136,75 +143,148 @@ export default function EvidenceComposer({
   return (
     <form
       onSubmit={handleSave}
-      className="rounded-2xl border border-slate-800 bg-slate-900/80 backdrop-blur-xs p-5 shadow-lg space-y-4"
+      className="space-y-5 rounded-2xl border border-[#E9DED2] bg-white p-5 sm:p-6 shadow-sm"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-        <h2 className="text-sm font-bold tracking-tight text-white">
-          New Encrypted Record
-        </h2>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/80 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          EXIF/GPS Scrubbed + SHA-256 Stamped
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F0E8DF] pb-4">
+        <div>
+          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9a3412]">
+            Private documentation
+          </span>
+
+          <h2 className="mt-1 font-serif text-xl font-semibold tracking-tight text-stone-900">
+            New Encrypted Record
+          </h2>
+
+          <p className="mt-1 text-xs text-stone-500">
+            Add a private note or attach supporting media.
+          </p>
+        </div>
+
+        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#E9DED2] bg-[#FAF8F5] px-3 py-2 text-[10px] font-semibold text-[#9a3412]">
+          <span className="h-2 w-2 rounded-full bg-[#9a3412]" />
+          SHA-256 Protected
         </span>
       </div>
 
-      <input
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="Short label (optional, e.g., Incident note)"
-        autoComplete="off"
-        className="w-full rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 focus:outline-none transition-all"
-      />
+      {/* Title */}
+      <div className="space-y-1.5">
+        <label
+          htmlFor="evidence-title"
+          className="block text-xs font-semibold text-stone-700"
+        >
+          Record title
+          <span className="ml-1 font-normal text-stone-400">(Optional)</span>
+        </label>
 
-      <textarea
-        rows={3}
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-        placeholder="Describe what happened in your own words..."
-        autoComplete="off"
-        className="w-full rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 focus:outline-none transition-all leading-relaxed"
-      />
+        <input
+          id="evidence-title"
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="e.g. Incident note"
+          autoComplete="off"
+          className="w-full rounded-xl border border-[#E9DED2] bg-[#FAF8F5] px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 outline-none transition-all focus:border-[#9a3412] focus:ring-2 focus:ring-[#9a3412]/10"
+        />
+      </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-        <div className="flex items-center gap-2">
-          <label className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-slate-700/90 bg-slate-950 px-3.5 py-2 text-xs font-medium text-slate-300 hover:border-emerald-500/60 hover:text-white transition-colors">
-            <span className="truncate max-w-[210px]">
-              {file ? file.name : "+ Attach Photo or Audio"}
-            </span>
+      {/* Note */}
+      <div className="space-y-1.5">
+        <label
+          htmlFor="evidence-note"
+          className="block text-xs font-semibold text-stone-700"
+        >
+          Your note
+        </label>
+
+        <textarea
+          id="evidence-note"
+          rows={5}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Describe what happened in your own words..."
+          autoComplete="off"
+          className="w-full resize-y rounded-xl border border-[#E9DED2] bg-[#FAF8F5] px-4 py-3 text-sm leading-relaxed text-stone-800 placeholder:text-stone-400 outline-none transition-all focus:border-[#9a3412] focus:ring-2 focus:ring-[#9a3412]/10"
+        />
+      </div>
+
+      {/* Attachment */}
+      <div className="space-y-2">
+        <label className="block text-xs font-semibold text-stone-700">
+          Supporting media
+        </label>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#E9DED2] bg-[#FAF8F5] px-4 py-3 text-sm font-medium text-stone-700 transition-all hover:border-[#9a3412]/50 hover:bg-[#F5EFE8]">
+            <span className="text-lg text-[#9a3412]">+</span>
+            Attach Photo or Audio
             <input
               type="file"
               accept="image/*,audio/*"
               onChange={(e) => setFile(e.target.files?.[0] || null)}
-              className="hidden"
+              className="sr-only"
             />
           </label>
 
           {file && (
-            <button
-              type="button"
-              onClick={() => setFile(null)}
-              className="text-xs text-slate-400 hover:text-rose-400 px-1.5"
-            >
-              Clear
-            </button>
+            <div className="flex max-w-full items-center gap-2 rounded-lg bg-[#FAF8F5] px-3 py-2">
+              <span className="max-w-[180px] truncate text-xs font-medium text-stone-700">
+                {file.name}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setFile(null)}
+                aria-label="Remove attachment"
+                className="text-xs font-semibold text-[#9a3412] hover:text-[#7c2d12]"
+              >
+                Remove
+              </button>
+            </div>
           )}
         </div>
 
+        <p className="text-[11px] leading-relaxed text-stone-400">
+          Image metadata and audio tags are scrubbed before encryption.
+        </p>
+      </div>
+
+      {/* Security Information */}
+      <div className="flex gap-3 rounded-xl border border-[#E9DED2] bg-[#FAF8F5] p-3.5">
+        <span className="mt-0.5 text-[#9a3412]">◆</span>
+
+        <div>
+          <p className="text-xs font-semibold text-stone-800">
+            Private by design
+          </p>
+
+          <p className="mt-1 text-[11px] leading-relaxed text-stone-500">
+            Your evidence is encrypted before upload. A SHA-256 fingerprint is
+            used to request a timestamp receipt.
+          </p>
+        </div>
+      </div>
+
+      {/* Error */}
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs leading-relaxed text-red-700"
+        >
+          {error}
+        </div>
+      )}
+
+      {/* Submit */}
+      <div className="flex justify-end border-t border-[#F0E8DF] pt-4">
         <button
           type="submit"
           disabled={isSaving || (!note.trim() && !file)}
-          className="rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors"
+          className="w-full sm:w-auto rounded-xl bg-[#9a3412] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#7c2d12] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9a3412] focus-visible:ring-offset-2"
         >
-          {isSaving ? "Scrubbing & Encrypting..." : "Encrypt & Stamp"}
+          {isSaving ? "Scrubbing & Encrypting..." : "Encrypt & Stamp →"}
         </button>
       </div>
-
-      {error && (
-        <p className="rounded-lg border border-rose-500/30 bg-rose-950/40 px-3 py-2 text-xs text-rose-300">
-          {error}
-        </p>
-      )}
     </form>
   );
 }
