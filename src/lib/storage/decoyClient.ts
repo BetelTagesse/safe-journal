@@ -112,7 +112,7 @@ const FALLBACK_NOTES: CulinaryNote[] = [
       "Tender potato cubes simmered in a rich red onion, berbere, and fresh garlic sauce.",
     instructions:
       "Sauté finely chopped red onions in vegetable oil until golden brown. Stir in minced garlic, grated ginger, and berbere, cooking for 2 minutes with a splash of water. Add peeled, cubed potatoes and enough warm water to cover, then simmer gently until potatoes are fork-tender and the sauce thickens.",
-    image_url: "/dishes/dinich.jpg",
+    image_url: "/dishes/dinch.jpg",
     ingredients: [
       "4 medium potatoes, peeled and cubed",
       "2 red onions, finely chopped",
@@ -163,6 +163,26 @@ const FALLBACK_NOTES: CulinaryNote[] = [
     ],
   },
   {
+    id: "fallback-11",
+    title: "Rosemary & Berbere Tibs",
+    category: "Stews",
+    prep_time: "20 mins • High Heat",
+    spice_level: "Warm & Savory",
+    summary:
+      "Tender beef cubes seared over high heat with caramelized red onions, fresh rosemary, green chili, and niter kibbeh.",
+    instructions:
+      "Heat a heavy skillet until smoking and sear seasoned beef cubes in batches so they brown cleanly without steaming. Toss in sliced red onions, minced garlic, fresh rosemary sprigs, and a spoonful of berbere. Finish with niter kibbeh and sliced green chili, serving immediately while sizzling.",
+    image_url: "/dishes/tibs.jpg",
+    ingredients: [
+      "500g cubed beef tenderloin or sirloin",
+      "1 large red onion, sliced",
+      "2 sprigs fresh rosemary",
+      "1 tbsp berbere",
+      "1 green chili (karia), sliced",
+      "1 tbsp niter kibbeh",
+    ],
+  },
+  {
     id: "fallback-8",
     title: "Ambasha (Spiced Ceremonial Bread)",
     category: "Breads",
@@ -200,26 +220,6 @@ const FALLBACK_NOTES: CulinaryNote[] = [
       "1/2 tsp ground coriander",
       "2 tbsp oil",
       "1.5 cups warm water",
-    ],
-  },
-  {
-    id: "fallback-10",
-    title: "Tekorach Cake (Spiced Slice Cake)",
-    category: "Breads",
-    prep_time: "50 mins • Bake",
-    spice_level: "Sweet & Warm",
-    summary:
-      "Classic Addis bakery-style tea cake cut into diamond slices, lightly scented with vanilla and cardamom.",
-    instructions:
-      "Whisk eggs and sugar until pale and fluffy, then stream in oil and milk. Fold in sifted flour, baking powder, and a pinch of ground cardamom. Pour into a lined rectangular pan, bake at 180°C for 30–35 minutes until golden, cool, and slice into diamond squares.",
-    image_url: "/dishes/tekorach-cake.jpg",
-    ingredients: [
-      "2 cups all-purpose flour",
-      "3 large eggs",
-      "3/4 cup sugar",
-      "1/2 cup vegetable oil",
-      "1/2 cup milk",
-      "2 tsp baking powder & pinch of cardamom",
     ],
   },
 ];
