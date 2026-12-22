@@ -13,6 +13,14 @@ export interface CulinaryNote {
   ingredients: string[];
 }
 
+export function slugifyTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -273,4 +281,33 @@ export async function fetchDecoyCulinaryNotes(
   }
 
   return data as CulinaryNote[];
+}
+
+export async function fetchDecoyRecipeById(
+  slugOrId: string,
+): Promise<CulinaryNote | null> {
+  const targetSlug = slugifyTitle(slugOrId);
+
+  // 1. Check Supabase rows by matching slugified title (or exact id)
+  if (decoySupabase) {
+    const { data, error } = await decoySupabase
+      .from("culinary_notes")
+      .select(
+        "id, title, category, prep_time, spice_level, summary, instructions, image_url, ingredients",
+      );
+
+    if (!error && data && data.length > 0) {
+      const match = (data as CulinaryNote[]).find(
+        (row) => row.id === slugOrId || slugifyTitle(row.title) === targetSlug,
+      );
+      if (match) return match;
+    }
+  }
+
+  // 2. Fallback match by slug or id
+  return (
+    FALLBACK_NOTES.find(
+      (item) => item.id === slugOrId || slugifyTitle(item.title) === targetSlug,
+    ) || null
+  );
 }

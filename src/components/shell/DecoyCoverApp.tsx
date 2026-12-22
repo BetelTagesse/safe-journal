@@ -2,10 +2,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
+
 import {
   fetchDecoyCulinaryNotes,
   CulinaryNote,
+  slugifyTitle,
 } from "@/lib/storage/decoyClient";
+
 import DecoyHeader, { DecoyTab } from "./DecoyHeader";
 import DecoyMobileNav from "./DecoyMobileNav";
 import CulinaryDetailPage from "./CulinaryDetailPage";
@@ -163,13 +167,11 @@ export default function DecoyCoverApp({
             ) : notes.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {notes.map((note) => (
-                  <article
+                  <Link
                     key={note.id}
-                    onClick={() => {
-                      setSelectedNote(note);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="group cursor-pointer overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-2xs hover:shadow-md hover:border-amber-400 transition-all flex flex-col justify-between"
+                    href={`/recipes/${slugifyTitle(note.title)}`}
+                    prefetch={false}
+                    className="group overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-2xs hover:shadow-md hover:border-stone-400 transition-all flex flex-col justify-between"
                   >
                     <div>
                       <div className="aspect-[4/3] w-full overflow-hidden bg-stone-100">
@@ -199,7 +201,7 @@ export default function DecoyCoverApp({
                       </span>
                       <span>{note.prep_time.split("•")[0].trim()}</span>
                     </div>
-                  </article>
+                  </Link>
                 ))}
               </div>
             ) : (

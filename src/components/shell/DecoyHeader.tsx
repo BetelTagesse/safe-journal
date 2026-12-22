@@ -4,6 +4,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import MobileMenuDrawer from "./MobileMenuDrawer";
+import Image from "next/image";
 
 export type DecoyTab = "RECIPES" | "GUIDES" | "LIST";
 
@@ -31,28 +32,14 @@ const DEFAULT_CATEGORIES = [
 
 function BrandMark() {
   return (
-    <>
-      <div className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 shadow-xs group-hover:bg-amber-800 transition-colors">
-        <svg xmlns="http://w3.org" viewBox="0 0 64 64" fill="none">
-          <rect
-            width="64"
-            height="64"
-            rx="16"
-            fill="#FFFFFF"
-            stroke="#E7E5E4"
-            stroke-width="2"
-          />
-          <path
-            d="M16 34C16 42.8366 23.1634 50 32 50C40.8366 50 48 42.8366 48 34H16Z"
-            fill="#1C1917"
-          />
-          <path
-            d="M32 14C28 19 28 24 32 28C36 24 36 19 32 14Z"
-            fill="#C2410C"
-          />
-        </svg>
-      </div>
-      <div>
+    <div className="flex items-center gap-3">
+      <img
+        src="/logo/addis-kitchen-logo.jpg"
+        alt="Addis Kitchen"
+        className="h-11 sm:h-12 w-auto max-w-none object-contain"
+      />
+
+      <div className="shrink-0">
         <h1 className="font-serif text-lg font-bold tracking-tight text-stone-900 leading-none group-hover:text-amber-900 transition-colors">
           Addis Kitchen
         </h1>
@@ -60,7 +47,7 @@ function BrandMark() {
           Culinary Spice Notes
         </span>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -145,24 +132,23 @@ export default function DecoyHeader({
         <div className="hidden sm:flex order-2 sm:order-3 items-center gap-3">
           <nav className="flex items-center gap-4 text-xs font-medium text-stone-600">
             <Link
-              href="/"
+              href="/recipes"
               prefetch={false}
-              onClick={() => onResetHome?.()}
-              className="hover:text-amber-900"
+              className="hover:text-stone-900"
             >
               Recipes
             </Link>
             <Link
               href="/about"
               prefetch={false}
-              className="hover:text-amber-900"
+              className="hover:text-stone-900"
             >
               About
             </Link>
             <Link
               href="/contact"
               prefetch={false}
-              className="hover:text-amber-900"
+              className="hover:text-stone-900"
             >
               Contact
             </Link>
