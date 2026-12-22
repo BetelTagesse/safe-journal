@@ -129,12 +129,22 @@ export async function verifyAndConsumeNonce(
   }
 }
 
+// Replace blindVaultDb in src/lib/storage/blindStore.ts
 export const blindVaultDb = {
   async get(vaultId: string): Promise<VaultRecord | undefined> {
     if (redis) {
-      const record = await redis.get<VaultRecord>(`vault:${vaultId}`);
-      return record ?? undefined;
+      const raw = await redis.get<unknown>(`vault:${vaultId}`);
+      if (!raw) return undefined;
+      if (typeof raw === "string") {
+        try {
+          return JSON.parse(raw) as VaultRecord;
+        } catch {
+          return undefined;
+        }
+      }
+      return raw as VaultRecord;
     }
+
     try {
       const raw = await fs.readFile(
         path.join(LOCAL_DEV_DIR, "vaults", `${vaultId}.json`),
@@ -148,9 +158,10 @@ export const blindVaultDb = {
 
   async set(vaultId: string, record: VaultRecord): Promise<void> {
     if (redis) {
-      await redis.set(`vault:${vaultId}`, record);
+      await redis.set(`vault:${vaultId}`, JSON.stringify(record));
       return;
     }
+
     await ensureLocalDir();
     await fs.writeFile(
       path.join(LOCAL_DEV_DIR, "vaults", `${vaultId}.json`),

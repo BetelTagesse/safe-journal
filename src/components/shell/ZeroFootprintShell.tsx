@@ -34,19 +34,21 @@ export default function ZeroFootprintShell() {
         // 1. Request single-use challenge nonce
         const challengeRes = await fetch("/api/auth/challenge", {
           method: "POST",
+          cache: "no-store",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ vaultId: derived.vaultId }),
         });
         if (!challengeRes.ok) return false;
         const { nonce } = await challengeRes.json();
 
-        // 2. Sign nonce & fetch encrypted vault manifest
+        // 2. Sign nonce & fetch latest encrypted vault manifest
         const signature = await signChallengeNonce(
           derived.verifierSecret,
           nonce,
         );
         const vaultRes = await fetch("/api/vault", {
           method: "POST",
+          cache: "no-store",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "READ",
@@ -70,7 +72,6 @@ export default function ZeroFootprintShell() {
         setMode("VAULT");
         return true;
       } catch {
-        // Silent failure keeps decoy cover intact
         return false;
       }
     },

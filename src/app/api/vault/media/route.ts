@@ -1,13 +1,11 @@
 // src/app/api/vault/media/route.ts
-import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { NextRequest, NextResponse } from "next/server";
 import {
   blindMediaDb,
   NO_CACHE_HEADERS,
   verifyAndConsumeNonce,
 } from "@/lib/storage/blindStore";
-
-const MAX_BLOB_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,51 +13,76 @@ export async function POST(req: NextRequest) {
     const signature = req.headers.get("x-signature") || "";
     const verifierSecret = req.headers.get("x-verifier-secret") || "";
 
-    if (!(await verifyAndConsumeNonce(vaultId, signature, verifierSecret))) {
+    if (!vaultId || !signature || !verifierSecret) {
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401, headers: NO_CACHE_HEADERS },
       );
     }
 
-    const arrayBuffer = await req.arrayBuffer();
-    const bytes = new Uint8Array(arrayBuffer);
-
-    if (bytes.byteLength === 0 || bytes.byteLength > MAX_BLOB_BYTES) {
+    if (!(await verifyAndConsumeNonce(vaultId, signature, verifierSecret))) {
       return NextResponse.json(
-        { error: "Invalid payload size" },
-        { status: 413, headers: NO_CACHE_HEADERS },
+        { error: "Invalid challenge" },
+        { status: 401, headers: NO_CACHE_HEADERS },
+      );
+    }
+
+    const arrayBuffer = await req.arrayBuffer();
+    if (arrayBuffer.byteLength === 0) {
+      return NextResponse.json(
+        { error: "Empty payload" },
+        { status: 400, headers: NO_CACHE_HEADERS },
       );
     }
 
     const mediaId = crypto.randomUUID();
-    await blindMediaDb.set(mediaId, { vaultId, bytes });
+    await blindMediaDb.set(mediaId, {
+      vaultId,
+      bytes: new Uint8Array(arrayBuffer),
+    });
 
     return NextResponse.json({ mediaId }, { headers: NO_CACHE_HEADERS });
-  } catch {
+  } catch (err) {
+    console.error("Media upload S3 error:", err);
     return NextResponse.json(
-      { error: "Upload failed" },
+      { error: err instanceof Error ? err.message : "Upload failed" },
       { status: 500, headers: NO_CACHE_HEADERS },
     );
   }
 }
 
 export async function GET(req: NextRequest) {
-  const mediaId = req.nextUrl.searchParams.get("id") || "";
-  const vaultId = req.headers.get("x-vault-id") || "";
+  try {
+    const mediaId = req.nextUrl.searchParams.get("id") || "";
+    const vaultId = req.headers.get("x-vault-id") || "";
 
-  const record = await blindMediaDb.get(mediaId);
-  if (!record || record.vaultId !== vaultId) {
+    if (!mediaId || !vaultId) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401, headers: NO_CACHE_HEADERS },
+      );
+    }
+
+    const record = await blindMediaDb.get(mediaId);
+    if (!record || record.vaultId !== vaultId) {
+      return NextResponse.json(
+        { error: "Not found" },
+        { status: 404, headers: NO_CACHE_HEADERS },
+      );
+    }
+
+    return new NextResponse(Buffer.from(record.bytes), {
+      status: 200,
+      headers: {
+        ...NO_CACHE_HEADERS,
+        "Content-Type": "application/octet-stream",
+      },
+    });
+  } catch (err) {
+    console.error("Media download S3 error:", err);
     return NextResponse.json(
-      { error: "Not found" },
-      { status: 404, headers: NO_CACHE_HEADERS },
+      { error: err instanceof Error ? err.message : "Download failed" },
+      { status: 500, headers: NO_CACHE_HEADERS },
     );
   }
-
-  return new NextResponse(Buffer.from(record.bytes), {
-    headers: {
-      ...NO_CACHE_HEADERS,
-      "Content-Type": "application/octet-stream",
-    },
-  });
 }

@@ -53,10 +53,13 @@ export default function EvidenceComposer({
         // 3. Get single-use challenge nonce for media upload
         const challengeRes = await fetch("/api/auth/challenge", {
           method: "POST",
+          cache: "no-store",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ vaultId: session.vaultId }),
         });
-        if (!challengeRes.ok) throw new Error("Challenge failed");
+        if (!challengeRes.ok) {
+          throw new Error(`Media challenge failed (${challengeRes.status})`);
+        }
         const { nonce } = await challengeRes.json();
         const signature = await signChallengeNonce(
           session.verifierSecret,
@@ -66,6 +69,7 @@ export default function EvidenceComposer({
         // 4. Upload raw encrypted bytes to blind media endpoint
         const uploadRes = await fetch("/api/vault/media", {
           method: "POST",
+          cache: "no-store",
           headers: {
             "Content-Type": "application/octet-stream",
             "x-vault-id": session.vaultId,
@@ -74,7 +78,12 @@ export default function EvidenceComposer({
           },
           body: new Uint8Array(encryptedBytes),
         });
-        if (!uploadRes.ok) throw new Error("Media upload failed");
+        if (!uploadRes.ok) {
+          const errData = await uploadRes.json().catch(() => ({}));
+          throw new Error(
+            errData.error || `Media upload failed (${uploadRes.status})`,
+          );
+        }
         const uploadData = await uploadRes.json();
         mediaId = uploadData.mediaId;
       } else {
@@ -88,6 +97,7 @@ export default function EvidenceComposer({
       // 5. Request blind cryptographic timestamp receipt using ONLY the SHA-256 hash
       const tsRes = await fetch("/api/timestamp", {
         method: "POST",
+        cache: "no-store",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sha256Hex: sha256Proof }),
       });
@@ -112,8 +122,12 @@ export default function EvidenceComposer({
       setTitle("");
       setNote("");
       setFile(null);
-    } catch {
-      setError("Could not encrypt and save record. Please try again.");
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Could not encrypt and save record.";
+      setError(`Save failed: ${msg}`);
     } finally {
       setIsSaving(false);
     }
@@ -122,14 +136,15 @@ export default function EvidenceComposer({
   return (
     <form
       onSubmit={handleSave}
-      className="rounded-xl border border-slate-800 bg-slate-900/90 p-4 space-y-3.5"
+      className="rounded-2xl border border-slate-800 bg-slate-900/80 backdrop-blur-xs p-5 shadow-lg space-y-4"
     >
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-white">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+        <h2 className="text-sm font-bold tracking-tight text-white">
           New Encrypted Record
         </h2>
-        <span className="text-[11px] text-emerald-400">
-          Auto-strips EXIF/GPS &amp; timestamps
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/80 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          EXIF/GPS Scrubbed + SHA-256 Stamped
         </span>
       </div>
 
@@ -139,7 +154,7 @@ export default function EvidenceComposer({
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Short label (optional, e.g., Incident note)"
         autoComplete="off"
-        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+        className="w-full rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 focus:outline-none transition-all"
       />
 
       <textarea
@@ -148,34 +163,48 @@ export default function EvidenceComposer({
         onChange={(e) => setNote(e.target.value)}
         placeholder="Describe what happened in your own words..."
         autoComplete="off"
-        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+        className="w-full rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 focus:outline-none transition-all leading-relaxed"
       />
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <label className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-300 hover:border-slate-500">
-          <span>
-            {file
-              ? `Selected: ${file.name}`
-              : "+ Attach Photo or Audio (Metadata Scrubbed)"}
-          </span>
-          <input
-            type="file"
-            accept="image/*,audio/*"
-            onChange={(e) => setFile(e.target.files?.[0] || null)}
-            className="hidden"
-          />
-        </label>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+        <div className="flex items-center gap-2">
+          <label className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-slate-700/90 bg-slate-950 px-3.5 py-2 text-xs font-medium text-slate-300 hover:border-emerald-500/60 hover:text-white transition-colors">
+            <span className="truncate max-w-[210px]">
+              {file ? file.name : "+ Attach Photo or Audio"}
+            </span>
+            <input
+              type="file"
+              accept="image/*,audio/*"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              className="hidden"
+            />
+          </label>
+
+          {file && (
+            <button
+              type="button"
+              onClick={() => setFile(null)}
+              className="text-xs text-slate-400 hover:text-rose-400 px-1.5"
+            >
+              Clear
+            </button>
+          )}
+        </div>
 
         <button
           type="submit"
           disabled={isSaving || (!note.trim() && !file)}
-          className="rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 px-4 py-2 text-xs font-semibold text-white transition-colors"
+          className="rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors"
         >
           {isSaving ? "Scrubbing & Encrypting..." : "Encrypt & Stamp"}
         </button>
       </div>
 
-      {error && <p className="text-xs text-rose-400">{error}</p>}
+      {error && (
+        <p className="rounded-lg border border-rose-500/30 bg-rose-950/40 px-3 py-2 text-xs text-rose-300">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

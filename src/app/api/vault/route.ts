@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
           { status: 409, headers: NO_CACHE_HEADERS },
         );
       }
-      blindVaultDb.set(vaultId, {
+      await blindVaultDb.set(vaultId, {
         verifierSecret,
         encryptedBlob: typeof encryptedBlob === "string" ? encryptedBlob : "",
       });
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
           { status: 401, headers: NO_CACHE_HEADERS },
         );
       }
-      blindVaultDb.set(vaultId, {
+      await blindVaultDb.set(vaultId, {
         verifierSecret,
         encryptedBlob: typeof encryptedBlob === "string" ? encryptedBlob : "",
       });
