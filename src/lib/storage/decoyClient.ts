@@ -38,7 +38,7 @@ const FALLBACK_NOTES: CulinaryNote[] = [
       "Velvety roasted chickpea stew simmered with caramelized red onions, garlic, and berbere.",
     instructions:
       "Slowly cook finely minced red onions in a dry pot until moisture evaporates, then add oil, minced garlic, and berbere. Gradually whisk in roasted, seasoned shiro flour with warm water until smooth and thick. Simmer gently for 15 minutes until oil rises.",
-    image_url: "https://unsplash.com",
+    image_url: "/dishes/shiro.jpg",
     ingredients: [
       "1 cup roasted shiro flour",
       "2 red onions",
@@ -57,7 +57,7 @@ const FALLBACK_NOTES: CulinaryNote[] = [
       "Aromatic sun-dried chili blend balanced with korarima, fenugreek, cumin, and ginger.",
     instructions:
       "Toast whole cumin, coriander, fenugreek, and black peppercorns in a dry skillet over low heat until fragrant. Cool completely, then grind with dried red chilies, ground ginger, garlic powder, turmeric, and crushed korarima pods.",
-    image_url: "https://unsplash.com",
+    image_url: "/dishes/berbere.jpg",
     ingredients: [
       "1 cup dried red chilies",
       "2 tbsp fenugreek seeds",
@@ -75,7 +75,7 @@ const FALLBACK_NOTES: CulinaryNote[] = [
       "100% plant-based split red lentils slow-cooked in a rich berbere, tomato, and fresh ginger base.",
     instructions:
       "Sauté finely diced red onions in vegetable oil until deeply golden. Stir in tomato paste, grated ginger, garlic, and berbere. Add rinsed split red lentils and warm water, simmering covered for 20 minutes until tender.",
-    image_url: "https://unsplash.com",
+    image_url: "/dishes/lentil.jpg",
     ingredients: [
       "1.5 cups split red lentils",
       "2 red onions",
@@ -94,30 +94,160 @@ const FALLBACK_NOTES: CulinaryNote[] = [
       "Traditional spongy sourdough flatbread made from 100% teff flour and water.",
     instructions:
       "Whisk teff flour with warm water into a smooth batter and cover loosely at room temperature for 2–3 days until bubbly. Pour off clear liquid on top, thin batter slightly, and swirl onto a hot clay mitad.",
-    image_url: "https://unsplash.com",
+    image_url: "/dishes/enjera.jpg",
     ingredients: [
       "2 cups brown or ivory teff flour",
       "2.5 cups filtered water",
       "1/4 cup starter (ersho)",
     ],
   },
+
+  {
+    id: "fallback-5",
+    title: "Dinich Wat (Spiced Potato Stew)",
+    category: "Fasting / Tsom",
+    prep_time: "35 mins • Simmer",
+    spice_level: "Medium",
+    summary:
+      "Tender potato cubes simmered in a rich red onion, berbere, and fresh garlic sauce.",
+    instructions:
+      "Sauté finely chopped red onions in vegetable oil until golden brown. Stir in minced garlic, grated ginger, and berbere, cooking for 2 minutes with a splash of water. Add peeled, cubed potatoes and enough warm water to cover, then simmer gently until potatoes are fork-tender and the sauce thickens.",
+    image_url: "/dishes/dinich.jpg",
+    ingredients: [
+      "4 medium potatoes, peeled and cubed",
+      "2 red onions, finely chopped",
+      "2 tbsp berbere",
+      "3 cloves garlic, minced",
+      "1 tbsp grated fresh ginger",
+      "2.5 cups warm water",
+    ],
+  },
+  {
+    id: "fallback-6",
+    title: "Alicha Kik (Turmeric Split Pea Stew)",
+    category: "Fasting / Tsom",
+    prep_time: "40 mins • Simmer",
+    spice_level: "Mild & Aromatic",
+    summary:
+      "Comforting yellow split peas slow-cooked with sweet onions, turmeric, garlic, and ginger.",
+    instructions:
+      "Simmer rinsed yellow split peas in water until just tender, then drain excess liquid. In a separate pot, sweat diced red onions, garlic, and ginger in oil until soft. Stir in ground turmeric, add the cooked split peas and a little water, and simmer gently for 15 minutes until creamy.",
+    image_url: "/dishes/alicha-kik.jpg",
+    ingredients: [
+      "1.5 cups yellow split peas",
+      "2 medium red onions, diced",
+      "1 tsp ground turmeric",
+      "3 cloves garlic, minced",
+      "1 tbsp fresh ginger, grated",
+      "1 green chili, whole or sliced",
+    ],
+  },
+  {
+    id: "fallback-7",
+    title: "Traditional Doro Wat",
+    category: "Stews",
+    prep_time: "2 hrs • Slow Simmer",
+    spice_level: "Rich & Spicy",
+    summary:
+      "Celebratory slow-simmered chicken stew infused with caramelized onions, berbere, niter kibbeh, and boiled eggs.",
+    instructions:
+      "Slowly cook finely minced red onions in a dry heavy pot until deeply caramelized, adding niter kibbeh and berbere in stages. Stir in garlic, ginger, and korarima, then add lemon-washed chicken pieces and a little warm water. Simmer gently until tender and finish with scored hard-boiled eggs.",
+    image_url: "/dishes/doro-wat.jpg",
+    ingredients: [
+      "1 whole chicken, cut into 12 pieces",
+      "4 large red onions, finely minced",
+      "3 tbsp berbere",
+      "3 tbsp niter kibbeh",
+      "4 hard-boiled eggs, peeled",
+      "1 tbsp garlic & ginger paste",
+    ],
+  },
+  {
+    id: "fallback-8",
+    title: "Ambasha (Spiced Ceremonial Bread)",
+    category: "Breads",
+    prep_time: "1 hr 30 mins • Bake",
+    spice_level: "Mild & Sweet",
+    summary:
+      "Fragrant, wheel-scored Ethiopian flatbread subtly spiced with ground korarima, fenugreek, and honey.",
+    instructions:
+      "Mix flour, instant yeast, warm water, oil, sugar or honey, and ground korarima into a soft, elastic dough. Let rise until doubled, shape into a flat round disc, and score traditional radial spoke patterns on top. Bake at 190°C for 25–30 minutes until golden brown.",
+    image_url: "/dishes/ambasha.jpg",
+    ingredients: [
+      "3 cups all-purpose or wheat flour",
+      "1 tsp ground korarima",
+      "1 tbsp instant yeast",
+      "2 tbsp honey or sugar",
+      "3 tbsp vegetable oil",
+      "1 cup warm water",
+    ],
+  },
+  {
+    id: "fallback-9",
+    title: "Diffo Dabo (Traditional Hearth Bread)",
+    category: "Breads",
+    prep_time: "2 hrs • Rise & Bake",
+    spice_level: "Mild & Earthy",
+    summary:
+      "Thick, crusty artisan loaf seasoned with black cumin (tikur azmud) and coriander.",
+    instructions:
+      "Combine wheat flour, yeast, warm water, salt, oil, and lightly toasted black cumin seeds into a smooth dough. Knead well, cover, and allow to rise until doubled. Transfer to a greased baking pan (traditionally lined with enset or banana leaves) and bake until deeply golden and hollow-sounding.",
+    image_url: "/dishes/difo-dabo.jpg",
+    ingredients: [
+      "4 cups wheat flour",
+      "1 tbsp instant yeast",
+      "1 tsp black cumin seeds (tikur azmud)",
+      "1/2 tsp ground coriander",
+      "2 tbsp oil",
+      "1.5 cups warm water",
+    ],
+  },
+  {
+    id: "fallback-10",
+    title: "Tekorach Cake (Spiced Slice Cake)",
+    category: "Breads",
+    prep_time: "50 mins • Bake",
+    spice_level: "Sweet & Warm",
+    summary:
+      "Classic Addis bakery-style tea cake cut into diamond slices, lightly scented with vanilla and cardamom.",
+    instructions:
+      "Whisk eggs and sugar until pale and fluffy, then stream in oil and milk. Fold in sifted flour, baking powder, and a pinch of ground cardamom. Pour into a lined rectangular pan, bake at 180°C for 30–35 minutes until golden, cool, and slice into diamond squares.",
+    image_url: "/dishes/tekorach-cake.jpg",
+    ingredients: [
+      "2 cups all-purpose flour",
+      "3 large eggs",
+      "3/4 cup sugar",
+      "1/2 cup vegetable oil",
+      "1/2 cup milk",
+      "2 tsp baking powder & pinch of cardamom",
+    ],
+  },
 ];
+
+function filterLocalNotes(
+  category?: string,
+  searchQuery?: string,
+): CulinaryNote[] {
+  return FALLBACK_NOTES.filter((item) => {
+    const matchesCat =
+      !category ||
+      category === "All" ||
+      item.category.toLowerCase() === category.toLowerCase();
+    const q = (searchQuery || "").trim().toLowerCase();
+    const matchesQ =
+      !q ||
+      item.title.toLowerCase().includes(q) ||
+      item.summary.toLowerCase().includes(q);
+    return matchesCat && matchesQ;
+  });
+}
 
 export async function fetchDecoyCulinaryNotes(
   category?: string,
   searchQuery?: string,
 ): Promise<CulinaryNote[]> {
   if (!decoySupabase) {
-    return FALLBACK_NOTES.filter((item) => {
-      const matchesCat =
-        !category || category === "All" || item.category === category;
-      const q = (searchQuery || "").toLowerCase();
-      const matchesQ =
-        !q ||
-        item.title.toLowerCase().includes(q) ||
-        item.summary.toLowerCase().includes(q);
-      return matchesCat && matchesQ;
-    });
+    return filterLocalNotes(category, searchQuery);
   }
 
   let query = decoySupabase
@@ -128,7 +258,7 @@ export async function fetchDecoyCulinaryNotes(
     .order("title", { ascending: true });
 
   if (category && category !== "All") {
-    query = query.eq("category", category);
+    query = query.ilike("category", category);
   }
 
   if (searchQuery && searchQuery.trim().length > 0) {
@@ -137,6 +267,10 @@ export async function fetchDecoyCulinaryNotes(
   }
 
   const { data, error } = await query;
-  if (error || !data) return FALLBACK_NOTES;
+
+  if (error || !data || data.length === 0) {
+    return filterLocalNotes(category, searchQuery);
+  }
+
   return data as CulinaryNote[];
 }
